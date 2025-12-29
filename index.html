@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Firebase Logs</title>
 
-    <!-- Firebase v8 -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -31,7 +30,7 @@
         }
 
         .table-wrapper {
-            max-height: 500px;
+            max-height: 400px;
             overflow-y: auto;
         }
 
@@ -106,14 +105,16 @@
         }
 
         #loginOverlay {
+            display: none;
+            /* hidden until auth decides */
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.35);
-            display: flex;
             align-items: center;
             justify-content: center;
             z-index: 9999;
         }
+
 
         #loginBox {
             background: #fff;
@@ -124,11 +125,9 @@
 
         #loginBox input {
             width: 100%;
-            /* padding: 1px; */
             margin-bottom: 10px;
         }
 
-        /* Sticky append bar (outside table) */
         .append-bar {
             position: sticky;
             top: 0;
@@ -142,13 +141,6 @@
             margin-bottom: 6px;
         }
 
-        /* Table wrapper controls scroll */
-        .table-wrapper {
-            max-height: 500px;
-            overflow-y: auto;
-        }
-
-        /* Sticky table header (NO OFFSET) */
         .table-head-row th {
             position: sticky;
             top: 0;
@@ -163,7 +155,6 @@
     <div id="loginOverlay">
         <div id="loginBox">
             <h3>Firebase Login</h3>
-            <input id="firebaseConfig" type="text" placeholder='{apiKey:"AIzaSy...",projectId:"queue-8033b",...}'>
             <input id="email" type="email" placeholder="Email">
             <input id="password" type="password" placeholder="Password">
             <button class="btn secondary" style="width:100%" onclick="login()">Login</button>
@@ -207,11 +198,13 @@
     </div>
 
     <script>
-        /* ---------- STATE ---------- */
         let appendMode = "up";
         let totalEntries = 0;
         let currentChannelCount = 0;
         let listenerActive = false;
+        let authReady = false;
+
+        let auth, db, logsRef;
 
         const tableBody = document.getElementById("tableBody");
         const entryCount = document.getElementById("entryCount");
@@ -219,9 +212,38 @@
         const tableHeadRow = document.getElementById("tableHeadRow");
         const loginOverlay = document.getElementById("loginOverlay");
 
-        let auth, db, logsRef;
+        const firebaseConfig = {
+            apiKey: "AIzaSyCIr0rYBqaiPm8joL3I5PWy10-zwdDXyQ8",
+            authDomain: "chan-85fa5.firebaseapp.com",
+            databaseURL: "https://chan-85fa5-default-rtdb.firebaseio.com",
+            projectId: "chan-85fa5",
+            storageBucket: "chan-85fa5.appspot.com",
+            messagingSenderId: "726625441345",
+            appId: "1:726625441345:web:8bd9f023618cc6ea0cd8c0"
+        };
 
-        /* ---------- APPEND ---------- */
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        auth = firebase.auth();
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        db = firebase.database();
+        logsRef = db.ref("Channels");
+
+        auth.onAuthStateChanged(user => {
+            authReady = true;
+
+            if (user) {
+                loginOverlay.style.display = "none";
+                startLogs();
+            } else {
+                loginOverlay.style.display = "flex";
+                stopLogs();
+            }
+        });
+
         function setAppendMode(mode) {
             appendMode = mode;
         }
@@ -259,7 +281,6 @@
             }
         }
 
-        /* ---------- DATABASE ---------- */
         function startLogs() {
             if (listenerActive) return;
 
@@ -275,7 +296,7 @@
         }
 
         function stopLogs() {
-            logsRef && logsRef.off();
+            logsRef.off();
             tableBody.innerHTML = "";
             totalEntries = 0;
             currentChannelCount = 0;
@@ -283,49 +304,23 @@
             listenerActive = false;
         }
 
-        /* ---------- AUTH ---------- */
         function login() {
-            try {
-                const configText = document.getElementById("firebaseConfig").value.trim();
-                if (!configText) return alert("Please enter Firebase config!");
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
 
-                // Parse JS object (not JSON)
-                const firebaseConfig = Function('"use strict"; return (' + configText + ')')();
-
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
-                }
-
-                auth = firebase.auth();
-                db = firebase.database();
-                logsRef = db.ref("Channels");
-
-                auth.signInWithEmailAndPassword(
-                    document.getElementById("email").value,
-                    document.getElementById("password").value
-                ).catch(e => alert(e.message));
-
-                auth.onAuthStateChanged(user => {
-                    if (user) {
-                        loginOverlay.style.display = "none";
-                        startLogs();
-                    } else {
-                        loginOverlay.style.display = "flex";
-                        stopLogs();
-                    }
-                });
-
-            } catch (err) {
-                alert("Invalid Firebase config format: " + err.message);
+            if (!email || !password) {
+                alert("Enter email and password");
+                return;
             }
-        }
 
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(err => alert(err.message));
+        }
 
         function logout() {
             auth.signOut();
         }
 
-        /* ---------- DOWNLOAD ---------- */
         function downloadFireTXT() {
             db.ref("Channels").once("value").then(snapshot => {
                 const data = snapshot.val();
@@ -346,8 +341,9 @@
                 if (!data) return alert("No data available!");
 
                 const firstKey = Object.keys(data)[0];
-                const firstValues = firstKey ? data[firstKey].split(",") : [];
-                const channelCount = firstValues.length - 1;
+                const channelCount = firstKey
+                    ? data[firstKey].split(",").length - 1
+                    : 0;
 
                 let csv = "Timestamp";
                 for (let i = 1; i <= channelCount; i++) csv += `,CH${i}`;
@@ -373,6 +369,5 @@
     </script>
 
 </body>
-
 
 </html>
