@@ -12,7 +12,7 @@
 
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: #f4f6fb;
             margin: 0;
             padding: 20px;
@@ -35,12 +35,12 @@
         }
 
         table {
-            border-collapse: collapse;
             width: 100%;
             min-width: 600px;
+            border-collapse: collapse;
         }
 
-        thead th {
+        .table-head-row th {
             position: sticky;
             top: 0;
             background: #6f6bcf;
@@ -82,7 +82,7 @@
         .control-card {
             background: #fff;
             border-radius: 8px;
-            padding: 12px 14px;
+            padding: 12px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
         }
 
@@ -104,115 +104,208 @@
             border: none;
         }
 
-        #loginOverlay {
-            display: none;
-            /* hidden until auth decides */
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.35);
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        }
-
-
-        #loginBox {
-            background: #fff;
-            padding: 20px;
-            width: 350px;
-            border-radius: 8px;
-        }
-
-        #loginBox input {
-            width: 100%;
-            margin-bottom: 10px;
-        }
-
         .append-bar {
             position: sticky;
             top: 0;
-            z-index: 20;
-            background: #ffffff;
-            color: rgb(0, 0, 0);
-            padding: 8px 12px;
-            font-size: 14px;
+            background: #fff;
+            padding: 8px;
             text-align: right;
             border-radius: 6px;
             margin-bottom: 6px;
         }
 
-        .table-head-row th {
-            position: sticky;
-            top: 0;
-            background: #6f6bcf;
+         .login-page {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #6f6bcf, #857cff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             z-index: 10;
+        }
+
+        .login-card {
+            background: #fff;
+            width: 360px;
+            padding: 30px 25px;
+            border-radius: 12px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card h2 {
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 1px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .input-group input:focus {
+            border-color: #6f6bcf;
+            background: #fff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(111, 107, 207, 0.3);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 14px;
+            left: 12px;
+            color: #888;
+            font-size: 14px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus+label,
+        .input-group input:not(:placeholder-shown)+label {
+            top: -8px;
+            left: 10px;
+            font-size: 12px;
+            color: #6f6bcf;
+            background: #fff;
+            padding: 0 4px;
+        }
+
+        .login-card .btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: #6f6bcf;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .login-card .btn:hover {
+            background: #857cff;
+            transform: translateY(-2px);
+        }
+
+        .login-card .btn:active {
+            transform: translateY(1px);
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: rgba(111, 107, 207, 0.1);
+            top: -50%;
+            left: -50%;
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        #downloadOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
         }
     </style>
 </head>
 
 <body>
 
-    <div id="loginOverlay">
-        <div id="loginBox">
-            <h3>Firebase Login</h3>
-            <input id="email" type="email" placeholder="Email">
-            <input id="password" type="password" placeholder="Password">
-            <button class="btn secondary" style="width:100%" onclick="login()">Login</button>
+     <div id="loginPage" class="login-page">
+        <div class="login-card">
+            <h2>Firebase Login</h2>
+            <div class="input-group">
+                <input id="email" type="email" placeholder=" " required>
+                <label for="email">Email</label>
+            </div>
+            <div class="input-group">
+                <input id="password" type="password" placeholder=" " required>
+                <label for="password">Password</label>
+            </div>
+            <button class="btn" onclick="login()">Login</button>
         </div>
     </div>
 
-    <h2>Data Logs</h2>
-    <div class="append-bar">
-        Append:
-        <select onchange="setAppendMode(this.value)">
-            <option value="up">⬆ Up</option>
-            <option value="down">⬇ Down</option>
-        </select>
-    </div>
+     <div id="appPage" style="display:none">
 
-    <div class="table-container">
-        <div class="table-wrapper" id="tableWrapper">
-            <table>
-                <thead>
-                    <tr class="table-head-row" id="tableHeadRow">
-                        <th>Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody"></tbody>
-            </table>
-        </div>
-        <div class="footer" id="entryCount">Showing 0 entries</div>
-    </div>
+        <h2>Data Logs</h2>
 
-    <div class="controls-panel">
-        <div class="control-card">
-            <h3>Download</h3>
-            <button class="btn outline" onclick="downloadFireTXT()">Firebase TXT</button>
-            <button class="btn outline" onclick="downloadFireCSV()">Firebase CSV</button>
+        <div class="append-bar">
+            Append:
+            <select onchange="setAppendMode(this.value)">
+                <option value="up">⬆ Up</option>
+                <option value="down">⬇ Down</option>
+            </select>
         </div>
 
-        <div class="control-card">
-            <h3>System</h3>
-            <button class="btn secondary" onclick="logout()">🚪 Logout</button>
+        <div class="table-container">
+            <div class="table-wrapper" id="tableWrapper">
+                <table>
+                    <thead>
+                        <tr class="table-head-row" id="tableHeadRow">
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="footer" id="entryCount">Showing 0 entries</div>
+        </div>
+
+        <div class="controls-panel">
+            <div class="control-card">
+                <h3>Download</h3>
+                <button class="btn outline" onclick="downloadFireTXT()">Firebase TXT</button>
+                <button class="btn outline" onclick="downloadFireCSV()">Firebase CSV</button>
+            </div>
+
+            <div class="control-card">
+                <h3>System</h3>
+                <button class="btn secondary" onclick="logout()">🚪 Logout</button>
+            </div>
         </div>
     </div>
+
+     <div id="downloadOverlay">⏬ Downloading in progress...</div>
 
     <script>
         let appendMode = "up";
         let totalEntries = 0;
         let currentChannelCount = 0;
         let listenerActive = false;
-        let authReady = false;
-
-        let auth, db, logsRef;
 
         const tableBody = document.getElementById("tableBody");
         const entryCount = document.getElementById("entryCount");
         const tableWrapper = document.getElementById("tableWrapper");
         const tableHeadRow = document.getElementById("tableHeadRow");
-        const loginOverlay = document.getElementById("loginOverlay");
+        const loginPage = document.getElementById("loginPage");
+        const appPage = document.getElementById("appPage");
+        const downloadOverlay = document.getElementById("downloadOverlay");
 
-        const firebaseConfig = {
+        firebase.initializeApp({
             apiKey: "AIzaSyCIr0rYBqaiPm8joL3I5PWy10-zwdDXyQ8",
             authDomain: "chan-85fa5.firebaseapp.com",
             databaseURL: "https://chan-85fa5-default-rtdb.firebaseio.com",
@@ -220,48 +313,45 @@
             storageBucket: "chan-85fa5.appspot.com",
             messagingSenderId: "726625441345",
             appId: "1:726625441345:web:8bd9f023618cc6ea0cd8c0"
-        };
+        });
 
-
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-
-        auth = firebase.auth();
-        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        db = firebase.database();
-        logsRef = db.ref("Channels");
+        const auth = firebase.auth();
+        const db = firebase.database();
+        const logsRef = db.ref("Channels");
 
         auth.onAuthStateChanged(user => {
-            authReady = true;
-
             if (user) {
-                loginOverlay.style.display = "none";
+                loginPage.style.display = "none";
+                appPage.style.display = "block";
                 startLogs();
             } else {
-                loginOverlay.style.display = "flex";
+                appPage.style.display = "none";
+                loginPage.style.display = "flex";
                 stopLogs();
             }
         });
+
+        function showDownloading(show) {
+            downloadOverlay.style.display = show ? "flex" : "none";
+        }
 
         function setAppendMode(mode) {
             appendMode = mode;
         }
 
-        function buildHeaders(numChannels) {
-            if (numChannels === currentChannelCount) return;
-            currentChannelCount = numChannels;
-            tableHeadRow.innerHTML = "<th>Timestamp</th>";
-            for (let i = 1; i <= numChannels; i++) {
-                tableHeadRow.innerHTML += `<th>CH${i}</th>`;
-            }
+        function buildHeaders(count) {
+            if (count === currentChannelCount) return;
+            currentChannelCount = count;
+            tableHeadRow.innerHTML = "<th>Timestamp</th>" +
+                Array.from({ length: count }, (_, i) => `<th>CH${i + 1}</th>`).join("");
         }
 
-        function addRowDynamic(timestamp, channels) {
+        function addRow(timestamp, channels) {
             buildHeaders(channels.length);
 
             const tr = document.createElement("tr");
-            tr.innerHTML = `<td>${timestamp}</td>` +
+            tr.innerHTML =
+                `<td>${timestamp}</td>` +
                 channels.map(v => `<td>${v}</td>`).join("");
 
             if (appendMode === "up") {
@@ -272,7 +362,7 @@
             }
 
             totalEntries++;
-            entryCount.innerText = `Showing ${totalEntries} entries`;
+            entryCount.textContent = `Showing ${totalEntries} entries`;
 
             if (tableBody.rows.length > 50) {
                 appendMode === "down"
@@ -283,38 +373,24 @@
 
         function startLogs() {
             if (listenerActive) return;
-
             logsRef.limitToLast(50).on("child_added", snap => {
-                const raw = snap.val();
-                if (!raw) return;
-                const values = raw.split(",");
-                const channels = values.slice(0, -1);
-                addRowDynamic(snap.key.replace(",", " "), channels);
+                const values = snap.val()?.split(",") || [];
+                addRow(snap.key.replace(",", " "), values.slice(0, -1));
             });
-
             listenerActive = true;
         }
 
         function stopLogs() {
             logsRef.off();
             tableBody.innerHTML = "";
-            totalEntries = 0;
-            currentChannelCount = 0;
-            entryCount.innerText = "Showing 0 entries";
+            totalEntries = currentChannelCount = 0;
+            entryCount.textContent = "Showing 0 entries";
             listenerActive = false;
         }
 
         function login() {
-            const email = document.getElementById("email").value;
-            const password = document.getElementById("password").value;
-
-            if (!email || !password) {
-                alert("Enter email and password");
-                return;
-            }
-
-            auth.signInWithEmailAndPassword(email, password)
-                .catch(err => alert(err.message));
+            auth.signInWithEmailAndPassword(email.value, password.value)
+                .catch(e => alert(e.message));
         }
 
         function logout() {
@@ -322,50 +398,44 @@
         }
 
         function downloadFireTXT() {
-            db.ref("Channels").once("value").then(snapshot => {
-                const data = snapshot.val();
-                if (!data) return alert("No data available!");
-
-                let txt = "";
-                Object.keys(data).sort().forEach(ts => {
-                    txt += ts + "," + data[ts] + "\n";
-                });
-
-                downloadFile("firebase.txt", txt, "text/plain");
-            });
+            download("firebase.txt", "text/plain", snapToText);
         }
 
         function downloadFireCSV() {
-            db.ref("Channels").once("value").then(snapshot => {
-                const data = snapshot.val();
-                if (!data) return alert("No data available!");
-
-                const firstKey = Object.keys(data)[0];
-                const channelCount = firstKey
-                    ? data[firstKey].split(",").length - 1
-                    : 0;
-
-                let csv = "Timestamp";
-                for (let i = 1; i <= channelCount; i++) csv += `,CH${i}`;
-                csv += "\n";
-
-                Object.keys(data).sort().forEach(ts => {
-                    const values = data[ts].split(",").slice(0, -1);
-                    csv += ts + "," + values.join(",") + "\n";
-                });
-
-                downloadFile("firebase.csv", csv, "text/csv");
-            });
+            download("firebase.csv", "text/csv", snapToCSV);
         }
 
-        function downloadFile(filename, content, type) {
-            const blob = new Blob([content], { type });
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = filename;
-            a.click();
-            URL.revokeObjectURL(a.href);
+        function download(name, type, formatter) {
+            showDownloading(true);
+
+            db.ref("Channels").once("value")
+                .then(snap => {
+                    const data = formatter(snap.val());
+                    if (!data) return alert("No data");
+
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(new Blob([data], { type }));
+                    a.download = name;
+                    a.click();
+                })
+                .catch(err => alert(err.message))
+                .finally(() => showDownloading(false));
         }
+
+        const snapToText = d =>
+            d && Object.keys(d).sort().map(k => k + "," + d[k]).join("\n");
+
+        const snapToCSV = d => {
+            if (!d) return "";
+            const keys = Object.keys(d);
+            const ch = d[keys[0]].split(",").length - 1;
+            return "Date," + "Time," +
+                Array.from({ length: ch }, (_, i) => `CH${i + 1}`).join(",") +
+                "\n" +
+                keys.sort().map(k =>
+                    k + "," + d[k].split(",").slice(0, -1).join(",")
+                ).join("\n");
+        };
     </script>
 
 </body>
